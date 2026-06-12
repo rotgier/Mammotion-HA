@@ -348,6 +348,19 @@
           "2": "Weak",
           "3": "None"
         }
+      },
+      "cloud_sends_24h": {
+        "name": "Cloud sends (24h)"
+      },
+      "cloud_send_limit_status": {
+        "name": "Cloud send limit",
+        "state": {
+          "ok": "OK",
+          "rate_limited": "Rate limited"
+        }
+      },
+      "command_timeouts_24h": {
+        "name": "Command timeouts (24h)"
       }
     },
     "button": {
