@@ -2,6 +2,18 @@
 
 from __future__ import annotations
 
+# --- HA runtime: shadow the pip-installed pymammotion with our editable git
+# clone at /share/pymammotion (carries #171 stale-properties fix + local
+# changes; same 0.8.5 version so the pip-installed deps still satisfy it).
+# Must run before any `import pymammotion` below; a package's __init__ executes
+# before any of its submodules import, so the whole integration resolves
+# pymammotion from here. Edit /share/pymammotion + restart Core to iterate.
+import sys as _sys
+
+if "/share/pymammotion" not in _sys.path:
+    _sys.path.insert(0, "/share/pymammotion")
+# --- end pymammotion shadow
+
 from asyncio import CancelledError
 from contextlib import suppress
 from datetime import datetime
