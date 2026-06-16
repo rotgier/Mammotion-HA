@@ -416,6 +416,34 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         return sum(1 for ts in log if ts >= cutoff)
 
     @property
+    def rpt_consecutive_failures(self) -> int:
+        """Consecutive verified RPT_START no-acks for this device (0 = healthy).
+
+        Precise cloud silent-freeze signal — sourced from the device handle's
+        RPT_START outcome, NOT bumped by unrelated LubaMsgs like last_report_at.
+        """
+        handle = self.manager.mower(self.device_name)
+        return handle.rpt_consecutive_failures if handle else 0
+
+    @property
+    def last_report_ok(self) -> datetime.datetime | None:
+        """Wall-clock time of the last verified RPT_START ack (None if never)."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None or handle.last_report_ok_ts <= 0.0:
+            return None
+        return datetime.datetime.fromtimestamp(
+            handle.last_report_ok_ts, tz=datetime.timezone.utc
+        )
+
+    async def async_refresh_cloud_session(self) -> bool:
+        """Manual heal: re-mint Aliyun iotToken + re-apply to transport.
+
+        Backs the "Refresh Aliyun session" button — recovers a silent cloud
+        freeze in place (no config-entry reload).
+        """
+        return await self.manager.refresh_cloud_session(self.device_name)
+
+    @property
     def bluetooth_enabled(self) -> bool:
         """Return whether Bluetooth transport is enabled."""
         return self._bluetooth_enabled

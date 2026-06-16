@@ -361,6 +361,24 @@
       },
       "command_timeouts_24h": {
         "name": "Command timeouts (24h)"
+      },
+      "rpt_consecutive_failures": {
+        "name": "RPT consecutive failures"
+      },
+      "rpt_failures_since_fresh_data": {
+        "name": "RPT failures since fresh data"
+      },
+      "last_report_ok": {
+        "name": "Last report OK"
+      },
+      "last_auto_heal": {
+        "name": "Last auto-heal (cloud)"
+      },
+      "last_ble_force_reset": {
+        "name": "Last BLE force-reset"
+      },
+      "poll_sleep": {
+        "name": "Poll sleep"
       }
     },
     "button": {
@@ -408,6 +426,12 @@
       },
       "spino_refresh_status": {
         "name": "Refresh status"
+      },
+      "refresh_cloud_session": {
+        "name": "Refresh Aliyun session"
+      },
+      "reconnect_cloud_transport": {
+        "name": "Reconnect cloud MQTT"
       }
     },
     "switch": {

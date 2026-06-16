@@ -111,6 +111,11 @@ BUTTON_SENSORS: tuple[MammotionButtonSensorEntityDescription, ...] = (
         entity_category=EntityCategory.CONFIG,
     ),
     MammotionButtonSensorEntityDescription(
+        key="refresh_cloud_session",
+        press_fn=lambda coordinator: coordinator.async_refresh_cloud_session(),
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    MammotionButtonSensorEntityDescription(
         key="release_from_dock",
         press_fn=lambda coordinator: coordinator.async_leave_dock(),
     ),

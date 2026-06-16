@@ -214,6 +214,12 @@
       "command_timeouts_24h": {
         "name": "Command timeouts (24h)"
       },
+      "rpt_consecutive_failures": {
+        "name": "RPT consecutive failures"
+      },
+      "last_report_ok": {
+        "name": "Last report OK"
+      },
       "task_area_status": {
         "name": "Task area {name}",
         "state": {
@@ -372,6 +378,9 @@
       },
       "resync_rtk_dock": {
         "name": "Sync RTK and dock"
+      },
+      "refresh_cloud_session": {
+        "name": "Refresh Aliyun session"
       },
       "release_from_dock": {
         "name": "Undock"

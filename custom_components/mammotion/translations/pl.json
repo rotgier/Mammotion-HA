@@ -361,6 +361,18 @@
       },
       "command_timeouts_24h": {
         "name": "Timeouty komend (24h)"
+      },
+      "rpt_consecutive_failures": {
+        "name": "RPT z rzędu bez odpowiedzi"
+      },
+      "rpt_failures_since_fresh_data": {
+        "name": "RPT bez świeżych danych"
+      },
+      "last_report_ok": {
+        "name": "Ostatni raport OK"
+      },
+      "last_auto_heal": {
+        "name": "Ostatni auto-heal (chmura)"
       }
     },
     "button": {
@@ -408,6 +420,12 @@
       },
       "spino_refresh_status": {
         "name": "Odśwież stan"
+      },
+      "refresh_cloud_session": {
+        "name": "Odśwież sesję Aliyun"
+      },
+      "reconnect_cloud_transport": {
+        "name": "Reconnect MQTT chmury"
       }
     },
     "switch": {
