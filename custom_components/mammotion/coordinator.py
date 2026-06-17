@@ -443,6 +443,15 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         """
         return await self.manager.refresh_cloud_session(self.device_name)
 
+    async def async_reconnect_cloud_transport(self) -> bool:
+        """Manual heal: bounce the Aliyun MQTT transport (re-subscribe + re-bind).
+
+        Backs the "Reconnect cloud MQTT" button — recovers the downlink-freeze
+        mode where sends succeed but reports stop routing back, without a
+        config-entry reload or token refresh.
+        """
+        return await self.manager.reconnect_cloud_transport(self.device_name)
+
     @property
     def bluetooth_enabled(self) -> bool:
         """Return whether Bluetooth transport is enabled."""

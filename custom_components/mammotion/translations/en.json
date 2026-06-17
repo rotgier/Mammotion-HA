@@ -382,6 +382,9 @@
       "refresh_cloud_session": {
         "name": "Refresh Aliyun session"
       },
+      "reconnect_cloud_transport": {
+        "name": "Reconnect cloud MQTT"
+      },
       "release_from_dock": {
         "name": "Undock"
       },
