@@ -127,6 +127,12 @@ DEVICE_NOT_RESPONDING_CODE = 50504
 _COMMAND_TIMEOUT_LOG: dict[str, collections.deque[float]] = {}
 _COMMAND_TIMEOUT_WINDOW: float = 86400.0
 
+# Auto-heal-B: bounce the Aliyun cloud transport at these consecutive RPT
+# no-ack counts.  Fires once per threshold per freeze episode (re-armed when the
+# streak resets to 0), then gives up — an HA automation notifies once the streak
+# climbs past the last threshold.
+_AUTO_HEAL_RPT_THRESHOLDS: tuple[int, ...] = (3, 6)
+
 
 class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # type: ignore[misc]
     """Mammotion DataUpdateCoordinator."""
@@ -1625,6 +1631,10 @@ class MammotionReportUpdateCoordinator(MammotionBaseUpdateCoordinator[MowingDevi
 
         self._on_stop: list[CALLBACK_TYPE] = []
 
+        # Auto-heal-B episode state (RPT-streak driven).
+        self._auto_heal_fired: set[int] = set()
+        self._auto_heal_last_ts: float = 0.0
+
         self.poll_debouncer = Debouncer(
             hass,
             LOGGER,
@@ -1633,6 +1643,54 @@ class MammotionReportUpdateCoordinator(MammotionBaseUpdateCoordinator[MowingDevi
             function=self._add_ble_device,
             background=True,
         )
+
+    @property
+    def last_auto_heal(self) -> datetime.datetime | None:
+        """Wall-clock time of the last auto-heal-B (None if never fired)."""
+        if self._auto_heal_last_ts <= 0.0:
+            return None
+        return datetime.datetime.fromtimestamp(
+            self._auto_heal_last_ts, tz=datetime.timezone.utc
+        )
+
+    async def _on_state_changed(self, snapshot: DeviceSnapshot) -> None:
+        """Push device data, then evaluate auto-heal-B on the RPT-streak signal."""
+        await super()._on_state_changed(snapshot)
+        await self._maybe_auto_heal()
+
+    async def _maybe_auto_heal(self) -> None:
+        """Bounce the cloud transport at the configured RPT no-ack thresholds.
+
+        Fires once at each of ``_AUTO_HEAL_RPT_THRESHOLDS`` (3, 6) per freeze
+        episode, then gives up; re-arms when the streak resets to 0 (recovery).
+        Relies on Option A (RPT outcomes now emit state_changed), so this is
+        evaluated promptly on every no-ack rather than on the periodic refresh.
+        """
+        streak = self.rpt_consecutive_failures
+        if streak == 0:
+            self._auto_heal_fired.clear()
+            return
+        if streak not in _AUTO_HEAL_RPT_THRESHOLDS or streak in self._auto_heal_fired:
+            return
+        self._auto_heal_fired.add(streak)
+        self._auto_heal_last_ts = time.time()
+        LOGGER.warning(
+            "%s: auto-heal-B at RPT no-ack streak=%d — bouncing cloud transport",
+            self.device_name,
+            streak,
+        )
+        # Push last_auto_heal now so the notify automation fires promptly.
+        self.async_update_listeners()
+        try:
+            ok = await self.async_reconnect_cloud_transport()
+            LOGGER.info(
+                "%s: auto-heal-B (streak=%d) result=%s",
+                self.device_name,
+                streak,
+                ok,
+            )
+        except Exception:
+            LOGGER.exception("%s: auto-heal-B failed", self.device_name)
 
     @callback
     def _async_handle_bluetooth_event(

@@ -220,6 +220,9 @@
       "last_report_ok": {
         "name": "Last report OK"
       },
+      "last_auto_heal": {
+        "name": "Last auto-heal (cloud)"
+      },
       "task_area_status": {
         "name": "Task area {name}",
         "state": {
