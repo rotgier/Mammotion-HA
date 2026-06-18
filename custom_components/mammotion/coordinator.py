@@ -432,6 +432,18 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         return handle.rpt_consecutive_failures if handle else 0
 
     @property
+    def rpt_failures_since_fresh_data(self) -> int:
+        """Diagnostic twin of rpt_consecutive_failures that ALSO resets on any
+        inbound frame (push), not only on a verified RPT ack.
+
+        Observation-only cross-check (not wired to auto-heal): comparing the two
+        over time shows how often a push kept data fresh while the synchronous
+        RPT_START kept failing.
+        """
+        handle = self.manager.mower(self.device_name)
+        return handle.rpt_failures_since_fresh_data if handle else 0
+
+    @property
     def last_report_ok(self) -> datetime.datetime | None:
         """Wall-clock time of the last verified RPT_START ack (None if never)."""
         handle = self.manager.mower(self.device_name)

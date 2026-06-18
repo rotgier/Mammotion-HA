@@ -217,6 +217,9 @@
       "rpt_consecutive_failures": {
         "name": "RPT consecutive failures"
       },
+      "rpt_failures_since_fresh_data": {
+        "name": "RPT failures since fresh data"
+      },
       "last_report_ok": {
         "name": "Last report OK"
       },
