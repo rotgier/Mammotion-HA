@@ -477,6 +477,20 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
             return "no_transport"
         return ble.usable_reason
 
+    @property
+    def active_transport(self) -> str | None:
+        """Ground-truth transport a send would use right now — BLE if its GATT is
+        connected, else a usable cloud transport. Authoritative replacement for the
+        ble_rssi heuristic (sensor.luba_aktywny_transport). 'ble'/'cloud_aliyun'/
+        'cloud_mammotion'/'none'."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None:
+            return None
+        try:
+            return handle.active_transport().transport_type.value
+        except NoTransportAvailableError:
+            return "none"
+
     async def async_refresh_cloud_session(self) -> bool:
         """Manual heal: re-mint Aliyun iotToken + re-apply to transport.
 
