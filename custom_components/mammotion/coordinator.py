@@ -453,6 +453,30 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
             handle.last_report_ok_ts, tz=datetime.timezone.utc
         )
 
+    @property
+    def ble_connected(self) -> str | None:
+        """Authoritative BLE GATT state (real ble.is_connected, not the ble_rssi
+        heuristic). 'connected'/'disconnected', 'no_transport' if BLE unregistered."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None:
+            return None
+        ble = handle.get_transport(TransportType.BLE)
+        if ble is None:
+            return "no_transport"
+        return "connected" if ble.is_connected else "disconnected"
+
+    @property
+    def ble_usable_reason(self) -> str | None:
+        """Why routing does/doesn't consider BLE: usable / no_device / weak_signal
+        / cooldown (from BLETransport.usable_reason)."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None:
+            return None
+        ble = handle.get_transport(TransportType.BLE)
+        if ble is None:
+            return "no_transport"
+        return ble.usable_reason
+
     async def async_refresh_cloud_session(self) -> bool:
         """Manual heal: re-mint Aliyun iotToken + re-apply to transport.
 
