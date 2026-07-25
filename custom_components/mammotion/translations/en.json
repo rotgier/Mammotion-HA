@@ -226,6 +226,9 @@
       "last_auto_heal": {
         "name": "Last auto-heal (cloud)"
       },
+      "last_ble_force_reset": {
+        "name": "Last BLE force-reset"
+      },
       "task_area_status": {
         "name": "Task area {name}",
         "state": {
