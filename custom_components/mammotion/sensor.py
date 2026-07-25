@@ -1,10 +1,11 @@
 """Creates the sensor entities for the mower."""
 
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import time
 from functools import partial
+from typing import Any
 
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.components.sensor import (
@@ -133,6 +134,11 @@ class MammotionWorkSensorEntityDescription(SensorEntityDescription):
     """Describes Mammotion sensor entity."""
 
     value_fn: Callable[[MammotionReportUpdateCoordinator, MowingDevice], StateType]
+    #: Optional extra state attributes (e.g. the force-reset reason). None = no attrs.
+    attributes_fn: (
+        Callable[[MammotionReportUpdateCoordinator, MowingDevice], Mapping[str, Any]]
+        | None
+    ) = None
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -627,6 +633,17 @@ WORK_SENSOR_TYPES: tuple[MammotionWorkSensorEntityDescription, ...] = (
         value_fn=lambda coordinator, mower_data: coordinator.last_auto_heal,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
+    MammotionWorkSensorEntityDescription(
+        key="last_ble_force_reset",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        state_class=None,
+        native_unit_of_measurement=None,
+        value_fn=lambda coordinator, mower_data: coordinator.last_ble_force_reset,
+        attributes_fn=lambda coordinator, mower_data: {
+            "reason": coordinator.last_ble_force_reset_reason
+        },
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 RTK_SENSOR_TYPES: tuple[MammotionRTKSensorEntityDescription, ...] = (
@@ -976,6 +993,14 @@ class MammotionWorkSensorEntity(MammotionBaseEntity, SensorEntity):
     def native_value(self) -> StateType:
         """Return the state of the sensor."""
         return self.entity_description.value_fn(self.coordinator, self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> Mapping[str, Any] | None:
+        """Return extra attributes when the description defines ``attributes_fn``."""
+        attributes_fn = self.entity_description.attributes_fn
+        if attributes_fn is None:
+            return None
+        return attributes_fn(self.coordinator, self.coordinator.data)
 
 
 class MammotionTaskAreaSensorEntity(MammotionBaseEntity, SensorEntity):

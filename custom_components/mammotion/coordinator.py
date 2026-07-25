@@ -454,6 +454,22 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         )
 
     @property
+    def last_ble_force_reset(self) -> datetime.datetime | None:
+        """Wall-clock time of the last forced BLE reset (Fix B), None if never fired."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None or handle.last_ble_force_reset_at <= 0.0:
+            return None
+        return datetime.datetime.fromtimestamp(
+            handle.last_ble_force_reset_at, tz=datetime.timezone.utc
+        )
+
+    @property
+    def last_ble_force_reset_reason(self) -> str | None:
+        """Reason string of the last forced BLE reset (surfaced as a sensor attribute)."""
+        handle = self.manager.mower(self.device_name)
+        return handle.last_ble_force_reset_reason if handle else None
+
+    @property
     def ble_connected(self) -> str | None:
         """Authoritative BLE GATT state (real ble.is_connected, not the ble_rssi
         heuristic). 'connected'/'disconnected', 'no_transport' if BLE unregistered."""
