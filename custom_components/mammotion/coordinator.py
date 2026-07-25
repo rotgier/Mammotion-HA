@@ -1700,6 +1700,14 @@ class MammotionReportUpdateCoordinator(MammotionBaseUpdateCoordinator[MowingDevi
         # Auto-heal-B episode state (RPT-streak driven).
         self._auto_heal_fired: set[int] = set()
         self._auto_heal_last_ts: float = 0.0
+        # Post-switch cloud heal (#1): when active transport flips BLE -> cloud the
+        # cloud session may be stale (unused over a long docked period), so we heal
+        # on the first RPT fail after the switch instead of waiting for streak 3.
+        # The arm persists across calls until a cloud ack confirms health or a fail
+        # triggers the heal (switch and first cloud poll rarely land in one call).
+        self._prev_active_transport: str | None = None
+        self._switched_to_cloud: bool = False
+        self._switch_report_ok: datetime.datetime | None = None
 
         self.poll_debouncer = Debouncer(
             hass,
@@ -1725,38 +1733,66 @@ class MammotionReportUpdateCoordinator(MammotionBaseUpdateCoordinator[MowingDevi
         await self._maybe_auto_heal()
 
     async def _maybe_auto_heal(self) -> None:
-        """Bounce the cloud transport at the configured RPT no-ack thresholds.
+        """Bounce the cloud transport on RPT no-ack signals.
 
-        Fires once at each of ``_AUTO_HEAL_RPT_THRESHOLDS`` (3, 6) per freeze
-        episode, then gives up; re-arms when the streak resets to 0 (recovery).
-        Relies on Option A (RPT outcomes now emit state_changed), so this is
+        Two triggers, both bouncing the cloud transport:
+
+        * **Post-switch (#1):** when the active transport flips BLE -> cloud
+          (e.g. Luba left BLE range mid-mow), heal on the *first* RPT fail after
+          the switch — the cloud session may be stale from a long docked period,
+          so the first post-switch command would otherwise land on a dead
+          session and only recover after streak 3.
+        * **Streak thresholds (auto-heal-B):** fires once at each of
+          ``_AUTO_HEAL_RPT_THRESHOLDS`` (3, 6) per freeze episode, then gives up;
+          re-arms when the streak resets to 0 (recovery).
+
+        Relies on Option A (RPT outcomes emit state_changed), so this is
         evaluated promptly on every no-ack rather than on the periodic refresh.
         """
         streak = self.rpt_consecutive_failures
+
+        # Arm the post-switch heal on a BLE -> cloud transition; keep it armed
+        # across calls (the switch and the first cloud poll rarely coincide).
+        transport = self.active_transport
+        if self._prev_active_transport == "ble" and transport is not None and transport.startswith("cloud"):
+            self._switched_to_cloud = True
+            self._switch_report_ok = self.last_report_ok
+        self._prev_active_transport = transport
+
+        if self._switched_to_cloud:
+            if streak >= 1:
+                # First RPT fail after the switch — heal the (likely stale) cloud now.
+                self._switched_to_cloud = False
+                await self._bounce_cloud("post-switch RPT fail", streak)
+                return
+            if self.last_report_ok != self._switch_report_ok:
+                # A verified ack landed over cloud — session is healthy, disarm.
+                self._switched_to_cloud = False
+
         if streak == 0:
             self._auto_heal_fired.clear()
             return
         if streak not in _AUTO_HEAL_RPT_THRESHOLDS or streak in self._auto_heal_fired:
             return
         self._auto_heal_fired.add(streak)
+        await self._bounce_cloud("auto-heal-B", streak)
+
+    async def _bounce_cloud(self, reason: str, streak: int) -> None:
+        """Bounce (reconnect) the cloud transport and stamp last_auto_heal."""
         self._auto_heal_last_ts = time.time()
         LOGGER.warning(
-            "%s: auto-heal-B at RPT no-ack streak=%d — bouncing cloud transport",
+            "%s: %s at RPT no-ack streak=%d — bouncing cloud transport",
             self.device_name,
+            reason,
             streak,
         )
         # Push last_auto_heal now so the notify automation fires promptly.
         self.async_update_listeners()
         try:
             ok = await self.async_reconnect_cloud_transport()
-            LOGGER.info(
-                "%s: auto-heal-B (streak=%d) result=%s",
-                self.device_name,
-                streak,
-                ok,
-            )
+            LOGGER.info("%s: %s (streak=%d) result=%s", self.device_name, reason, streak, ok)
         except Exception:
-            LOGGER.exception("%s: auto-heal-B failed", self.device_name)
+            LOGGER.exception("%s: %s cloud bounce failed", self.device_name, reason)
 
     @callback
     def _async_handle_bluetooth_event(
