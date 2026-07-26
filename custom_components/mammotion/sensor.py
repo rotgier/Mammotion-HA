@@ -644,6 +644,17 @@ WORK_SENSOR_TYPES: tuple[MammotionWorkSensorEntityDescription, ...] = (
         },
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
+    MammotionWorkSensorEntityDescription(
+        key="poll_sleep",
+        device_class=SensorDeviceClass.DURATION,
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        value_fn=lambda coordinator, mower_data: coordinator.poll_sleep_seconds,
+        attributes_fn=lambda coordinator, mower_data: {
+            "reason": coordinator.poll_reason
+        },
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
 )
 
 RTK_SENSOR_TYPES: tuple[MammotionRTKSensorEntityDescription, ...] = (

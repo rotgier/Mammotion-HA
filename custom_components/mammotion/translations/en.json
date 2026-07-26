@@ -229,6 +229,9 @@
       "last_ble_force_reset": {
         "name": "Last BLE force-reset"
       },
+      "poll_sleep": {
+        "name": "Poll sleep"
+      },
       "task_area_status": {
         "name": "Task area {name}",
         "state": {

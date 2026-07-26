@@ -470,6 +470,26 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         return handle.last_ble_force_reset_reason if handle else None
 
     @property
+    def poll_sleep_seconds(self) -> float | None:
+        """Seconds the MQTT activity loop is currently sleeping (diagnostic).
+
+        The loop's last actual sleep — the selected poll interval when waiting to
+        poll, or a defer duration (BLE stream feeding, no usable transport,
+        rate-limited, …). Paired with :attr:`poll_reason`. Makes cadence
+        observable so an interval never has to be reverse-engineered from a bare
+        "interval=Xs" log line again (2026-07-26 "why 180s?" investigation)."""
+        handle = self.manager.mower(self.device_name)
+        return handle.last_poll_sleep_seconds if handle else None
+
+    @property
+    def poll_reason(self) -> str | None:
+        """Why the MQTT activity loop chose its current sleep (surfaced as a sensor
+        attribute): base:<mode> / resume-window / low-battery / near-end, or a defer
+        state (ble-stream-active / no-usable-transport / rate-limited-no-ble / …)."""
+        handle = self.manager.mower(self.device_name)
+        return handle.last_poll_reason if handle else None
+
+    @property
     def ble_connected(self) -> str | None:
         """Authoritative BLE GATT state (real ble.is_connected, not the ble_rssi
         heuristic). 'connected'/'disconnected', 'no_transport' if BLE unregistered."""
