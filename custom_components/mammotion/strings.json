@@ -371,9 +371,6 @@
       "last_report_ok": {
         "name": "Last report OK"
       },
-      "last_auto_heal": {
-        "name": "Last auto-heal (cloud)"
-      },
       "last_ble_force_reset": {
         "name": "Last BLE force-reset"
       },
@@ -426,12 +423,6 @@
       },
       "spino_refresh_status": {
         "name": "Refresh status"
-      },
-      "refresh_cloud_session": {
-        "name": "Refresh Aliyun session"
-      },
-      "reconnect_cloud_transport": {
-        "name": "Reconnect cloud MQTT"
       }
     },
     "switch": {

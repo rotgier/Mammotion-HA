@@ -370,9 +370,6 @@
       },
       "last_report_ok": {
         "name": "Ostatni raport OK"
-      },
-      "last_auto_heal": {
-        "name": "Ostatni auto-heal (chmura)"
       }
     },
     "button": {
@@ -420,12 +417,6 @@
       },
       "spino_refresh_status": {
         "name": "Odśwież stan"
-      },
-      "refresh_cloud_session": {
-        "name": "Odśwież sesję Aliyun"
-      },
-      "reconnect_cloud_transport": {
-        "name": "Reconnect MQTT chmury"
       }
     },
     "switch": {
