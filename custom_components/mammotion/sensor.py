@@ -637,6 +637,17 @@ WORK_SENSOR_TYPES: tuple[MammotionWorkSensorEntityDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     MammotionWorkSensorEntityDescription(
+        key="last_ble_giveup",
+        device_class=SensorDeviceClass.TIMESTAMP,
+        state_class=None,
+        native_unit_of_measurement=None,
+        value_fn=lambda coordinator, mower_data: coordinator.last_ble_giveup,
+        attributes_fn=lambda coordinator, mower_data: {
+            "reason": coordinator.last_ble_giveup_reason
+        },
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    MammotionWorkSensorEntityDescription(
         key="poll_sleep",
         device_class=SensorDeviceClass.DURATION,
         state_class=SensorStateClass.MEASUREMENT,

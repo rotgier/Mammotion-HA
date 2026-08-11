@@ -370,6 +370,9 @@
       },
       "last_report_ok": {
         "name": "Ostatni raport OK"
+      },
+      "last_ble_giveup": {
+        "name": "Ostatni give-up BLE"
       }
     },
     "button": {
@@ -417,6 +420,9 @@
       },
       "spino_refresh_status": {
         "name": "Odśwież stan"
+      },
+      "retry_ble": {
+        "name": "Ponów BLE"
       }
     },
     "switch": {

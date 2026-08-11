@@ -376,6 +376,9 @@
       },
       "poll_sleep": {
         "name": "Poll sleep"
+      },
+      "last_ble_giveup": {
+        "name": "Last BLE give-up"
       }
     },
     "button": {
@@ -423,6 +426,9 @@
       },
       "spino_refresh_status": {
         "name": "Refresh status"
+      },
+      "retry_ble": {
+        "name": "Retry BLE"
       }
     },
     "switch": {

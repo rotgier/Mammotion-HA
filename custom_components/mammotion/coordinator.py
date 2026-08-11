@@ -464,6 +464,32 @@ class MammotionBaseUpdateCoordinator[DataT](DataUpdateCoordinator[DataT]):  # ty
         return handle.last_ble_force_reset_reason if handle else None
 
     @property
+    def last_ble_giveup(self) -> datetime.datetime | None:
+        """Wall-clock time of the last BLE give-up (ladder exhausted → demoted to cloud)."""
+        handle = self.manager.mower(self.device_name)
+        if handle is None or handle.last_ble_giveup_at <= 0.0:
+            return None
+        return datetime.datetime.fromtimestamp(
+            handle.last_ble_giveup_at, tz=datetime.timezone.utc
+        )
+
+    @property
+    def last_ble_giveup_reason(self) -> str | None:
+        """Reason string of the last BLE give-up (surfaced as a sensor attribute)."""
+        handle = self.manager.mower(self.device_name)
+        return handle.last_ble_giveup_reason if handle else None
+
+    async def async_retry_ble(self) -> None:
+        """Re-arm BLE after a give-up (clear give-up state + BLE cooldown).
+
+        Backs the 'Retry BLE' button and the night auto-recovery after a remote
+        Luba restart — lifts the give-up demotion without a Core restart.
+        """
+        handle = self.manager.mower(self.device_name)
+        if handle is not None:
+            handle.retry_ble_now()
+
+    @property
     def poll_sleep_seconds(self) -> float | None:
         """Seconds the MQTT activity loop is currently sleeping (diagnostic).
 
